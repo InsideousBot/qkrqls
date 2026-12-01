@@ -12,6 +12,8 @@ needs both the QKD layer and the lattice KEM to fail.
 - Both hold the same **QKD key pool**: a set of `(key_id, 32-byte key)` entries
   produced by the QKD link. A key block is consumed by exactly one handshake
   and never reused, by either side, whether the handshake succeeds or not.
+  Consumption is durable: each end rewrites its pool file under a lock before
+  the block is used, so a crash or a concurrent connection cannot reuse it.
 - No certificates or signatures. Possession of the QKD key block is the
   authentication: QKD already requires an authenticated classical channel, and
   the same pre-shared secret is used here.

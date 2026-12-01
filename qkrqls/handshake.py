@@ -44,10 +44,10 @@ def parse(msg, expected, body_len):
 
 class Initiator:
     def __init__(self, pool):
-        key_id = pool.next_id()
-        if key_id is None:
+        taken = pool.take()
+        if taken is None:
             raise HandshakeError(ALERT_UNKNOWN_KEY, "QKD pool exhausted", send_alert=False)
-        self._k_qkd = pool.take(key_id)
+        key_id, self._k_qkd = taken
         self._sk = MLKEM768PrivateKey.generate()
         self._nonce_i = os.urandom(NONCE_LEN)
         self.hello = frame(HELLO, bytes([VERSION]) + key_id + self._nonce_i + self._sk.public_key().public_bytes_raw())
@@ -75,9 +75,10 @@ class Responder:
         if body[0] != VERSION:
             raise HandshakeError(ALERT_BAD_MESSAGE, "unsupported version")
         key_id, nonce_i, pk = body[1:1 + KEY_ID_LEN], body[1 + KEY_ID_LEN:1 + KEY_ID_LEN + NONCE_LEN], body[-PK_LEN:]
-        k_qkd = self._pool.take(key_id)
-        if k_qkd is None:
+        taken = self._pool.take(key_id)
+        if taken is None:
             raise HandshakeError(ALERT_UNKNOWN_KEY, "unknown or used QKD key id")
+        k_qkd = taken[1]
         ss, ct = MLKEM768PublicKey.from_public_bytes(pk).encapsulate()
         nonce_r = os.urandom(NONCE_LEN)
         untagged = frame(ACCEPT, nonce_r + ct + b"\0" * TAG_LEN)[:-TAG_LEN]

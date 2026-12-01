@@ -1,3 +1,6 @@
 __pycache__/
 .pytest_cache/
 *.json
+*.json.lock
+*.json.tmp
+inbox/
