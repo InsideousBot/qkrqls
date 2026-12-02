@@ -305,3 +305,7 @@ Deliberately out of v1, listed so nobody waits for them:
 - RFC 8439, *ChaCha20 and Poly1305 for IETF Protocols*
 - Bennett and Brassard, *Quantum cryptography: Public key distribution and coin tossing* (BB84), 1984
 - ETSI GS QKD 014, *Protocol and data format of REST-based key delivery API* (the kind of interface a production pool loader would consume)
+
+## License
+
+MIT, see [LICENSE](LICENSE).
